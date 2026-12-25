@@ -122,6 +122,25 @@ final class SecretTest extends TestCase {
     }
 
     /**
+     * Ensures that a rejected passphrase is not disclosed by the exception.
+     *
+     * @return void
+     */
+    public function testRejectedKeyIsNotDisclosed(): void {
+        $previous = ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            new Secret('hunter2-hunter');
+            self::fail('A short passphrase was accepted');
+        } catch (InvalidArgumentException $exception) {
+            self::assertStringNotContainsString('hunter2', (string) $exception);
+            self::assertStringContainsString('14', $exception->getMessage());
+        } finally {
+            ini_set('zend.exception_ignore_args', (string) $previous);
+        }
+    }
+
+    /**
      * Ensures that an invalid cipher name triggers an
      * {@see InvalidArgumentException} from the constructor.
      *

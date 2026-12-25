@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace Inane\Crypt;
 
 use Inane\Stdlib\Exception\InvalidArgumentException;
+use SensitiveParameter;
 
 use function base64_decode;
 use function base64_encode;
@@ -71,13 +72,14 @@ class Secret {
      */
     public function __construct(
         /** The passphrase. If the passphrase is shorter than expected, it is silently padded with NUL characters; if the passphrase is longer than expected, it is silently truncated. */
+        #[SensitiveParameter]
         private readonly string $passphrase,
         /** The cipher method. For a list of available cipher methods, @see openssl_get_cipher_methods() */
         protected string $cipher = 'aes-256-ctr',
         /** A non-NULL Initialization Vector. If not supplied it will be generated from key */
         protected ?string $iv = null,
     ) {
-        if (strlen($this->passphrase) < 16) throw new InvalidArgumentException("Invalid key, must be at least 16 char: '{$this->passphrase}' => " . strlen($this->passphrase));
+        if (strlen($this->passphrase) < 16) throw new InvalidArgumentException('Invalid key, must be at least 16 char, got ' . strlen($this->passphrase));
         if (!in_array($this->cipher, openssl_get_cipher_methods())) throw new InvalidArgumentException("Invalid cipher method: '{$this->cipher}'");
     }
 
