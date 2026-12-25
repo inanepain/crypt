@@ -39,6 +39,8 @@
 composer require {pkg-id}
 ----
 
+Requires PHP 8.6 or later and `ext-openssl`.
+
 :leveloffset!:
 
 <<<
@@ -61,7 +63,7 @@ The `((Secret))` *((class))* is a helper for encrypting and decrypting strings u
 == Properties
 
 .(((property)))properties
-* (((Secret, passphrase)))protected string $passphrase
+* (((Secret, passphrase)))private readonly string $passphrase
 * (((Secret, cipher)))protected string $cipher
 * (((Secret, iv)))protected ?string $iv
 
@@ -79,6 +81,7 @@ The `((Secret))` *((class))* is a helper for encrypting and decrypting strings u
 === Usage
 
 To use the `Secret` class, you need to instantiate it with a passphrase (minimum 16 characters).
+A shorter passphrase or unknown cipher throws an `Inane\Stdlib\Exception\InvalidArgumentException`.
 
 .(((example, Secret)))Encryption and Decryption
 [source,php]
@@ -106,6 +109,9 @@ Encrypted data often contains characters that are not safe for URLs (like `+`, `
 .(((example, Secret)))URL Safe Encryption
 [source,php]
 ----
+use Inane\Crypt\Secret;
+
+$passphrase = 'a-very-secret-phrase-of-at-least-16-chars';
 $secret = new Secret($passphrase);
 
 $originalText = 'Sensitive Data';
@@ -124,10 +130,14 @@ echo $decrypted; // Sensitive Data
 === Custom Cipher and IV
 
 By default, it uses `aes-256-ctr`. You can specify a different cipher or provide your own IV.
+Without one, the first 16 characters of the passphrase are used as the IV.
 
 .(((example, Secret)))Custom Cipher
 [source,php]
 ----
+use Inane\Crypt\Secret;
+
+$passphrase = 'a-very-secret-phrase-of-at-least-16-chars';
 $secret = new Secret($passphrase, 'aes-128-cbc', 'my-custom-iv-123');
 ----
 
