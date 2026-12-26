@@ -9,7 +9,7 @@
  *
  * $Date$
  *
- * PHP version 8.5
+ * PHP version 8.6
  *
  * @author Philip Michael Raab<philip@cathedral.co.za>
  * @package inanepain\crypt
@@ -46,7 +46,7 @@ use const null;
  *
  * NOTE: Not all cipher methods are supported.
  *
- * @version 1.0.0
+ * @version $Version$
  */
 class Secret {
     /**
